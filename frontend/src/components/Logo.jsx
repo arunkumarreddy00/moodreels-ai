@@ -1,32 +1,13 @@
 import { Link } from "react-router-dom";
 
-export default function Logo({ to = "/", compact = false }) {
+export default function Logo({ to = "/" }) {
   return (
-    <Link to={to} className="brand" aria-label="MOODREELS AI home">
-      <span className="brand__mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <defs>
-            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#a855f7" />
-              <stop offset="1" stopColor="#22d3ee" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M5 18V6l7 6 7-6v12"
-            stroke="url(#brandGrad)"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      {compact ? (
-        <span>Moodreels</span>
-      ) : (
-        <span>
-          MOODREELS<span className="brand__ai">AI</span>
-        </span>
-      )}
+    <Link to={to} className="brand" aria-label="MoodReels AI home">
+      <svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36" fill="none">
+        <path fill="#b6a3ff" d="M3 9a6 6 0 0 1 9-5l20 11c3 1.6 3 5.4 0 7L12 33a6 6 0 0 1-9-5Z"/>
+        <path d="M10 24V13l6 7 5-7v11" stroke="#100e1c" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
+      </svg>
+      <span>MoodReels<span className="brand__ai">AI</span></span>
     </Link>
   );
 }

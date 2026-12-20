@@ -12,12 +12,10 @@ export default function Download() {
           <Reveal>
             <span className="eyebrow">Download app</span>
             <h1 className="h1" style={{ marginTop: 16 }}>
-              The Android app is <span className="grad-text">in build</span>.
+              The Android app is <span className="grad-text">planned</span>.
             </h1>
             <p className="lead">
-              There is no APK to download yet, and this page will not offer a fake one. The
-              Flutter app is Phase 6. Testing is Phase 7. The signed file appears here in Phase
-              8, after it passes the test checklist.
+              Open MoodReels in your phone’s browser to watch now. An Android download is planned.
             </p>
           </Reveal>
         </div>
@@ -43,8 +41,8 @@ export default function Download() {
                 <button type="button" className="btn btn--primary" aria-disabled="true" disabled>
                   <Icon name="download" size={18} /> APK coming in Phase 8
                 </button>
-                <Link to="/how-it-works" className="btn btn--ghost">
-                  See the plan
+                <Link to="/explore" className="btn btn--ghost">
+                  Watch online
                 </Link>
               </div>
               <p className="dim" style={{ fontSize: "0.78rem", marginTop: 12 }}>

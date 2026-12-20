@@ -7,8 +7,8 @@ export const API_BASE_URL =
 export const CONTACT_EMAIL =
   import.meta.env.VITE_CONTACT_EMAIL || "arunkumarreddyseelam@gmail.com";
 
-export const APP_VERSION = "0.3.0";
-export const CURRENT_PHASE = 3;
+export const APP_VERSION = "0.4.0";
+export const CURRENT_PHASE = 4;
 
 /**
  * On-device expression model. Downloaded on first use, never bundled.
@@ -26,18 +26,15 @@ export const MOOD_MODEL = {
 
 export const NAV_LINKS = [
   { to: "/", label: "Home" },
-  { to: "/how-it-works", label: "How It Works" },
-  { to: "/features", label: "Features" },
-  { to: "/explore", label: "Explore Videos" },
-  { to: "/download", label: "Download App" },
-  { to: "/about", label: "About Us" },
-  { to: "/contact", label: "Contact" },
+  { to: "/explore", label: "Explore" },
+  { to: "/mood", label: "AI Mood" },
+  { to: "/favourites", label: "Favourites" },
 ];
 
 export const BOTTOM_NAV = [
   { to: "/", label: "Home", icon: "home" },
   { to: "/explore", label: "Explore", icon: "compass" },
   { to: "/mood", label: "AI Mood", icon: "spark" },
-  { to: "/how-it-works#favourites", label: "Favourites", icon: "heart", soon: "Phase 4" },
+  { to: "/favourites", label: "Favourites", icon: "bookmark" },
   { to: "/profile", label: "Profile", icon: "user" },
 ];

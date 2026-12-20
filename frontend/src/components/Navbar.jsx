@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
+import Icon from "./Icons.jsx";
 import Logo from "./Logo.jsx";
 import { NAV_LINKS } from "../config.js";
 
@@ -39,9 +40,8 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar__actions">
-          <Link to="/welcome" className="btn btn--primary btn--sm navbar__cta">
-            Get Started
-          </Link>
+          <Link to="/explore?search=1" aria-label="Search videos" className="circle"><Icon name="search" /></Link>
+          <Link to="/profile" aria-label="My profile" className="circle avatar"><Icon name="user" /></Link>
           <button
             type="button"
             className="navbar__toggle"
@@ -75,13 +75,15 @@ export default function Navbar() {
                 <span aria-hidden="true">→</span>
               </NavLink>
             ))}
+            <NavLink to="/how-it-works" className="menu__link">How it works</NavLink>
+            <NavLink to="/contact" className="menu__link">Contact</NavLink>
             <NavLink to="/privacy" className="menu__link">
               Privacy Policy
               <span aria-hidden="true">→</span>
             </NavLink>
           </nav>
           <Link to="/welcome" className="btn btn--primary btn--block menu__cta">
-            Get Started
+            Choose languages
           </Link>
         </div>
       )}

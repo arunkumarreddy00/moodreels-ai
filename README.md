@@ -1,64 +1,41 @@
-# MOODREELS AI
+# MoodReels AI
 
-**Your Face. Your Language. Your Entertainment.**
+[Watch MoodReels](https://arunkumarreddy00.github.io/moodreels-ai/) · [Scan & play](https://arunkumarreddy00.github.io/moodreels-ai/mood/) · [Explore](https://arunkumarreddy00.github.io/moodreels-ai/explore/)
 
-An AI-powered entertainment recommendation platform. It combines language preferences,
-content categories, an on-device facial expression estimate, watch history and feedback
-to recommend short videos from supported sources.
+Choose a mood or allow a single camera frame to start a matching playlist. The scan estimates a visible expression. You decide which mix fits you. Playback starts muted and Auto-next can be turned off in the player.
 
-> Status: **Phase 3 complete** — architecture, website, saved preferences, and the on-device
-> AI Mood camera estimate. The video feed and recommendation engine are not connected yet.
-> The website says this in the interface and does not show fake results.
+## Website
 
----
+- Eight original animated memes, 48 curated YouTube videos and three NASA videos. The originals are served with the site. Other videos play from their providers and availability may vary.
+- Four mixes, language and category filters, and search by title, topic or creator. Search covers the catalogue only.
+- Separate likes, saved favourites and recently played videos. Profile settings and these lists are stored in this browser. Clear them in Profile.
+- The camera starts only on request. MediaPipe runs on the device and the camera closes before the player opens. Frames and mood labels are never saved. The estimate resets on reload. Manual picks work without a camera.
 
-## Repository layout
+## Run locally
 
-```
-moodreels-ai/
-├── frontend/          React + Vite website (Phase 1 — working)
-├── backend/           Python FastAPI service (skeleton, Phase 4+)
-├── mobile/            Flutter Android app (Phase 6)
-├── ai-engine/         On-device expression model notes and test assets (Phase 3)
-├── documentation/     Architecture, folder map, phase plan, setup guide
-└── README.md
-```
+Use Node 22.12+ or Node 24 and npm.
 
-## Run the website
-
-```bash
+```sh
 cd frontend
-npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build into frontend/dist
+npm ci
+npm test
+npm run dev
 ```
 
-## Pages
+Visit [localhost on port 3000](http://localhost:3000/). Camera access requires localhost or HTTPS. The model and WebAssembly runtime load on demand. External playback requires internet access.
 
-Home · Welcome (setup) · How It Works · Features · Explore Videos · AI Mood ·
-Profile and settings · Download App · About Us · Privacy Policy · Contact. Plus a 404 page.
+## Publish on GitHub Pages
 
-Preferences are saved in the browser through one module, `frontend/src/lib/preferences.js`.
-The shared shape is in `documentation/PREFERENCE_CONTRACT.md`.
+Run `npm run build:pages` from `frontend` to build for the `/moodreels-ai/` base path and generate direct entry points for each route. Publish the contents of `frontend/dist/`, including `.nojekyll`, to the root of the `gh-pages` branch. The source stays on `main`.
 
-## Honest limits in Phase 1
+## Project folders
 
-- **Explore Videos** shows a real filter builder and a live backend health check, but no
-  video list. Live results need a YouTube Data API key (Phase 4).
-- **Download App** shows build status only. There is no APK until Phase 8.
-- **AI Mood** works on this device with MediaPipe Face Landmarker. The model (about 3.6 MB)
-  downloads on first use. The chosen label is memory only and is never stored or sent.
-  Saving the camera choice in Profile stores the switch only; it never opens the camera.
-- The contact form opens your own mail app with a pre-filled message. There is no server
-  inbox yet.
+| Folder | Purpose |
+| --- | --- |
+| `frontend/` | React website, player, catalogue, local preferences and tests |
+| `backend/` | Optional FastAPI health endpoint. The published site runs independently. |
+| `ai-engine/` | Notes about the expression model |
+| `mobile/` | Android plans. There is no APK yet. |
+| `documentation/` | Original phased design notes and plans, including future features |
 
-## Required configuration
-
-| Name | Where | Needed for |
-| --- | --- | --- |
-| `YOUTUBE_API_KEY` | backend `.env` (never in frontend) | YouTube search, Phase 4 |
-| `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET` | backend `.env` | Instagram oEmbed / Graph, Phase 4 |
-| `VITE_API_BASE_URL` | `frontend/.env` | Website to backend calls |
-| `VITE_CONTACT_EMAIL` | `frontend/.env` | Contact form destination |
-
-Credentials stay server-side. No key is committed to this repository.
+No API key is needed for this release. Never put secrets in the frontend. Providers receive requests for their own thumbnails, fonts, models and media. See the [website privacy details](https://arunkumarreddy00.github.io/moodreels-ai/privacy/).

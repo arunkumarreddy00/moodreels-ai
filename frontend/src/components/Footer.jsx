@@ -17,7 +17,7 @@ export default function Footer() {
             </p>
             <p className="pill" style={{ marginTop: 18 }}>
               <span className="dot" style={{ color: "var(--green)" }} />
-              Phase 1 live: website
+              Watch in your browser
             </p>
           </div>
 
@@ -34,7 +34,7 @@ export default function Footer() {
                 <Link to="/explore">Explore Videos</Link>
               </li>
               <li>
-                <Link to="/download">Download App</Link>
+                <Link to="/favourites">Favourites</Link>
               </li>
               <li>
                 <Link to="/profile">Profile and settings</Link>
@@ -67,14 +67,14 @@ export default function Footer() {
               video is stored or uploaded.
             </p>
             <p className="dim" style={{ fontSize: "0.86rem", marginTop: 10 }}>
-              Videos come from the official YouTube Data API and permitted Instagram embeds.
+              Watch MoodReels Originals, YouTube and NASA. Likes and favourites stay in this browser.
             </p>
           </div>
         </div>
 
         <div className="footer__bottom">
           <span>
-            © {year} MOODREELS AI · v{APP_VERSION} · Built in phases
+            © {year} MOODREELS AI · v{APP_VERSION}
           </span>
           <span>Expression labels are visual estimates, not emotional truth.</span>
         </div>

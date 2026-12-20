@@ -15,14 +15,12 @@ export default function Privacy() {
               Plain words about your <span className="grad-text">face</span> and your data.
             </h1>
             <p className="lead">
-              This policy describes what MOODREELS AI does today and what it will do when the
-              camera tool, the feed and the app arrive. Where a feature is not built yet, the
-              policy says so.
+              See what stays in your browser and which services load when you watch a video.
             </p>
           </Reveal>
           <Reveal delay={100} className="pagehead__meta">
             <span className="pill">Last updated: 20 December 2026</span>
-            <span className="pill">Applies to the website and the Android app</span>
+            <span className="pill">MoodReels website</span>
           </Reveal>
         </div>
       </div>
@@ -47,7 +45,7 @@ export default function Privacy() {
                 <li>Expression analysis runs on your device. Face frames are not saved or uploaded.</li>
                 <li>We show one of four visual labels, never a claim about your feelings.</li>
                 <li>You control your languages, categories, history and camera permission.</li>
-                <li>API keys stay on our server. Videos come from official YouTube and Instagram access.</li>
+                <li>The website loads media from YouTube and NASA.</li>
               </ul>
             </Reveal>
 
@@ -61,6 +59,8 @@ export default function Privacy() {
             ))}
 
             <Reveal>
+              <p>Read the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and
+                the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> for details about YouTube playback.</p>
               <h2 id="children">Children</h2>
               <p>
                 The service is not directed at children under 13. If you believe a child gave

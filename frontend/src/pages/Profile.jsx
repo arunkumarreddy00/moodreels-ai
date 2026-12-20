@@ -8,30 +8,9 @@ import { MAX_LANGUAGES } from "../lib/plan.js";
 import LanguageChip from "../components/LanguageChip.jsx";
 
 const ACTIVITY = [
-  {
-    key: "history",
-    title: "Watch history",
-    note: "Filled when the feed plays videos in Phase 4.",
-    empty: "No videos watched yet.",
-  },
-  {
-    key: "likes",
-    title: "Liked videos",
-    note: "Likes train the ranking in Phase 5.",
-    empty: "No likes yet.",
-  },
-  {
-    key: "dislikes",
-    title: "Disliked videos",
-    note: "Dislikes lower similar videos in Phase 5.",
-    empty: "No dislikes yet.",
-  },
-  {
-    key: "hidden",
-    title: "Hidden items",
-    note: "Hidden videos stay out of your feed.",
-    empty: "Nothing hidden yet.",
-  },
+  { key: "favourites", title: "Saved videos", note: "Videos you bookmarked.", empty: "No saves yet." },
+  { key: "likes", title: "Liked videos", note: "Likes boost related topics.", empty: "No likes yet." },
+  { key: "history", title: "Watch history", note: "Videos you started playing.", empty: "No videos watched yet." },
 ];
 
 export default function Profile() {
@@ -44,8 +23,7 @@ export default function Profile() {
     onboarded,
     history,
     likes,
-    dislikes,
-    hidden,
+    favourites,
     updatedAt,
     requestParams,
     storageKind,
@@ -70,7 +48,7 @@ export default function Profile() {
     return () => clearTimeout(timer);
   }, [confirmReset, confirmDelete]);
 
-  const counts = { history: history.length, likes: likes.length, dislikes: dislikes.length, hidden: hidden.length };
+  const counts = { history: history.length, likes: likes.length, favourites: favourites.length };
   const savedAt = updatedAt ? new Date(updatedAt).toLocaleString() : "not saved yet";
 
   return (
@@ -83,8 +61,7 @@ export default function Profile() {
               Your <span className="grad-text">preferences</span>.
             </h1>
             <p className="lead">
-              These choices are saved on this device. Change a language and every request on
-              Explore changes with it.
+              These choices are saved on this device. Your languages and topics help sort the feed.
             </p>
           </Reveal>
           <Reveal delay={100} className="pagehead__meta">
@@ -116,8 +93,7 @@ export default function Profile() {
                   Languages
                 </h2>
                 <p className="dim" style={{ fontSize: "0.8rem" }}>
-                  {languages.length} of {MAX_LANGUAGES} on. First on the list sets the search
-                  language.
+                  {languages.length} of {MAX_LANGUAGES} on. Selected languages come first.
                 </p>
               </div>
               <Link to="/welcome" className="link-arrow" style={{ fontSize: "0.82rem" }}>
@@ -147,7 +123,7 @@ export default function Profile() {
                   Categories
                 </h2>
                 <p className="dim" style={{ fontSize: "0.8rem" }}>
-                  {categories.length ? `${categories.length} selected` : "None yet — pick at least one for a request"}
+                  {categories.length ? `${categories.length} selected` : "All topics"}
                 </p>
               </div>
             </div>
@@ -175,7 +151,7 @@ export default function Profile() {
                   Camera estimate
                 </h2>
                 <p className="dim" style={{ fontSize: "0.8rem" }}>
-                  Your saved choice for AI Mood. The camera still asks before every scan.
+                  Show the camera first when opening AI Mood.
                 </p>
               </div>
               <span className="pill pill--live" style={{ fontSize: "0.68rem" }}>
@@ -187,14 +163,14 @@ export default function Profile() {
                 type="button"
                 role="switch"
                 aria-checked={cameraOptIn}
-                aria-label="Allow the camera for the expression estimate"
+                aria-label="Show camera first on AI Mood"
                 className={`switch ${cameraOptIn ? "is-on" : ""}`}
                 onClick={() => setCameraOptIn(!cameraOptIn)}
               >
                 <span className="switch__knob" />
               </button>
               <span style={{ fontSize: "0.9rem" }}>
-                {cameraOptIn ? "Allowed — turns on only after a tap" : "Off — pick your mood by hand"}
+                {cameraOptIn ? "Show the scan first" : "Show manual picks first"}
               </span>
             </div>
             <p className="dim" style={{ fontSize: "0.78rem", marginTop: 12 }}>
@@ -205,9 +181,9 @@ export default function Profile() {
 
           {/* Request preview */}
           <Reveal delay={80} className="glass card pref-card">
-            <h2 className="card__title">Request from your preferences</h2>
+            <h2 className="card__title">Your feed</h2>
             <p className="dim" style={{ fontSize: "0.8rem", marginBottom: 12 }}>
-              This is what Explore sends to the backend in Phase 4.
+              These preferences help rank the videos you see first.
             </p>
             <dl className="planner__query" style={{ fontSize: "0.78rem" }}>
               <div>
@@ -232,7 +208,7 @@ export default function Profile() {
                   Activity
                 </h2>
                 <p className="dim" style={{ fontSize: "0.8rem" }}>
-                  Real stored lists. They are empty until the feed exists.
+                  Your activity is private to this browser.
                 </p>
               </div>
               {note && <span className="pill pill--live">{note}</span>}
@@ -241,7 +217,7 @@ export default function Profile() {
               {ACTIVITY.map((item) => (
                 <div key={item.key} className="activity">
                   <div className="activity__top">
-                    <span className="activity__title">{item.title}</span>
+                    <Link className="activity__title" to={"/favourites?list=" + item.key}>{item.title} ↗</Link>
                     <span className="activity__count">{counts[item.key]}</span>
                   </div>
                   <p className="dim" style={{ fontSize: "0.78rem" }}>
@@ -275,7 +251,7 @@ export default function Profile() {
                   Data controls
                 </h2>
                 <p className="dim" style={{ fontSize: "0.8rem" }}>
-                  Both actions work on this browser only. No server copy exists.
+                  Reset keeps your library. Delete removes preferences, likes, saved videos and history.
                 </p>
               </div>
             </div>

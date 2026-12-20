@@ -135,20 +135,39 @@ export function PreferencesProvider({ children }) {
 
   const clearCollection = useCallback(
     (name) => {
-      if (!["history", "likes", "dislikes", "hidden"].includes(name)) return;
+      if (!["history", "likes", "favourites", "dislikes", "hidden"].includes(name)) return;
       commit({ [name]: [] });
     },
     [commit]
   );
 
-  /** Back to the start: Telugu only, no categories, empty feedback lists. */
+  const toggleReaction = useCallback((kind, id) => {
+    if (!["likes", "favourites"].includes(kind)) return;
+    commit((current) => {
+      const list = current[kind];
+      const next = list.includes(id) ? list.filter((item) => item !== id) : [id, ...list];
+      return { [kind]: next };
+    });
+  }, [commit]);
+
+  const recordPlay = useCallback((item) => {
+    commit((current) => ({
+      history: [{
+        videoId: item.id, language: item.lang, category: item.categories[0],
+        source: item.original ? "original" : item.src ? "nasa" : "youtube", watchedAt: new Date().toISOString(),
+      }, ...current.history.filter((entry) => entry.videoId !== item.id)],
+    }));
+  }, [commit]);
+
+  /** Restore the discovery settings while preserving the viewer's library. */
   const resetAll = useCallback(() => {
-    store({
-      ...DEFAULT_PREFERENCES,
+    commit({
+      categories: [],
+      cameraOptIn: false,
       languages: [...DEFAULT_PREFERENCES.languages],
       onboarded: true, // a reset is not a new install
     });
-  }, [store]);
+  }, [commit]);
 
   /** Full erase, used by the "delete saved data" action. */
   const deleteStoredData = useCallback(async () => {
@@ -178,6 +197,9 @@ export function PreferencesProvider({ children }) {
       onboarded: prefs.onboarded,
       history: prefs.history,
       likes: prefs.likes,
+      favourites: prefs.favourites,
+      toggleReaction,
+      recordPlay,
       dislikes: prefs.dislikes,
       hidden: prefs.hidden,
       updatedAt: prefs.updatedAt,
@@ -199,6 +221,8 @@ export function PreferencesProvider({ children }) {
       prefs,
       requestParams,
       toggleLanguage,
+      toggleReaction,
+      recordPlay,
       setLanguages,
       toggleCategory,
       setCategories,

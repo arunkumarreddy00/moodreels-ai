@@ -1,19 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar.jsx";
 import Footer from "./Footer.jsx";
 import BottomNav from "./BottomNav.jsx";
 import Aurora from "./Aurora.jsx";
-import Splash from "./Splash.jsx";
+
 
 export default function Layout() {
   const location = useLocation();
   const mainRef = useRef(null);
   const firstRender = useRef(true);
-  const [splashDone, setSplashDone] = useState(
-    () => sessionStorage.getItem("mr_splash") === "done"
-  );
-
   // Scroll to top on route change, or to the anchor when the URL has one.
   useEffect(() => {
     if (location.hash) {
@@ -38,15 +34,6 @@ export default function Layout() {
     if (main) main.focus({ preventScroll: true });
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (!splashDone) {
-      const timer = setTimeout(() => {
-        sessionStorage.setItem("mr_splash", "done");
-        setSplashDone(true);
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [splashDone]);
 
   return (
     <>
@@ -54,7 +41,6 @@ export default function Layout() {
         Skip to content
       </a>
       <Aurora />
-      {!splashDone && <Splash />}
       <Navbar />
       <main id="main" ref={mainRef} tabIndex={-1} key={location.pathname} className="page-enter">
         <Outlet />

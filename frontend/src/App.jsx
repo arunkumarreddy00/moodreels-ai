@@ -28,6 +28,7 @@ export default function App() {
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/features" element={<Features />} />
           <Route path="/explore" element={<Explore />} />
+          <Route path="/favourites" element={<Explore library />} />
           <Route path="/mood" element={<Mood />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/download" element={<Download />} />

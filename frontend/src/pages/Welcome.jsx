@@ -60,7 +60,7 @@ export default function Welcome() {
               </h1>
               <p className="lead">
                 Two short steps: pick the languages you speak, then the categories you enjoy.
-                MOODREELS AI keeps them on this device and rebuilds your request every time you
+                MOODREELS AI keeps them on this device and updates your feed every time you
                 change them.
               </p>
 
@@ -124,8 +124,7 @@ export default function Welcome() {
               </div>
 
               <p className="dim" style={{ fontSize: "0.8rem", marginTop: 14 }}>
-                {languages.length} of {MAX_LANGUAGES} selected. Order follows the product list,
-                and the first language sets the search language.
+                {languages.length} of {MAX_LANGUAGES} selected. Your picks appear first in the feed.
               </p>
 
               <div className="row" style={{ marginTop: 24 }}>

@@ -9,6 +9,13 @@ const base = {
 };
 
 const paths = {
+  bookmark: <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />,
+  search: <><circle cx="10" cy="10" r="6.8" /><path d="m15 15 6 6" /></>,
+  close: <path d="M6 6l12 12M6 18 18 6" />,
+  next: <path d="m9 5 7 7-7 7" />,
+  prev: <path d="m15 5-7 7 7 7" />,
+  share: <path d="M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8" />,
+  history: <><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6" /><path d="M12 7v5l3 2" /></>,
   /* navigation */
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
   compass: (

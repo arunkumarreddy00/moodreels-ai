@@ -9,21 +9,19 @@ import {
   openCamera,
   stopStream,
 } from "../lib/mood.js";
-import { useMood } from "../context/MoodContext.jsx";
 import Icon from "./Icons.jsx";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const CONSENT_TEXT =
-  "Allow camera for a one-time expression estimate? The frame is read on your device and not saved. You can skip this. You can change this later in Profile.";
+  "Allow one camera frame to pick a reel? The camera turns off before playback starts.";
 
 /**
  * Camera preview and one-frame estimate.
  * Camera starts only after the user taps "Allow camera".
  * The track is stopped on result, on error, on cancel and on page leave.
  */
-export default function MoodScanner({ onPickByHand }) {
-  const { chooseMood } = useMood();
+export default function MoodScanner({ onPickByHand, onEstimate }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const modelRef = useRef(null);
@@ -69,10 +67,11 @@ export default function MoodScanner({ onPickByHand }) {
     };
   }, [releaseCamera]);
 
-  const runEstimate = useCallback(async () => {
+  const runEstimate = useCallback(async (signal) => {
     const model = modelRef.current;
     const video = videoRef.current;
     if (!model || !video) {
+      releaseCamera();
       setErrorCode("frame");
       setPhase("error");
       return;
@@ -86,7 +85,7 @@ export default function MoodScanner({ onPickByHand }) {
       await sleep(100);
     }
     await sleep(650);
-    if (!aliveRef.current) return;
+    if (!aliveRef.current || signal.aborted) return;
 
     try {
       const out = estimateFromVideo(model, video);
@@ -100,13 +99,13 @@ export default function MoodScanner({ onPickByHand }) {
       setResult(out);
       setPhase("result");
       // Apply it as an estimate. The user can change it at any time.
-      chooseMood(out.label, { source: "camera", confidence: out.confidence });
+      onEstimate(out.label, { source: "camera", confidence: out.confidence });
     } catch (error) {
       releaseCamera();
       setErrorCode(error?.code || "frame");
       setPhase("error");
     }
-  }, [chooseMood, releaseCamera]);
+  }, [onEstimate, releaseCamera]);
 
   const start = useCallback(async () => {
     if (busyRef.current) return;
@@ -118,6 +117,7 @@ export default function MoodScanner({ onPickByHand }) {
       /* ignore */
     }
     abortRef.current = new AbortController();
+    const { signal } = abortRef.current;
 
     setErrorCode(null);
     setResult(null);
@@ -129,6 +129,7 @@ export default function MoodScanner({ onPickByHand }) {
     try {
       stream = await openCamera();
     } catch (error) {
+      if (signal.aborted) return;
       busyRef.current = false;
       if (!aliveRef.current) return;
       setErrorCode(error?.code || "camera-error");
@@ -136,9 +137,8 @@ export default function MoodScanner({ onPickByHand }) {
       return;
     }
 
-    if (!aliveRef.current) {
+    if (!aliveRef.current || signal.aborted) {
       stopStream(stream);
-      busyRef.current = false;
       return;
     }
 
@@ -154,16 +154,19 @@ export default function MoodScanner({ onPickByHand }) {
     }
 
     // 2. Download the model on first use (lazy, with progress).
+    if (signal.aborted) return;
     setPhase("model");
     try {
       const model = await loadEstimator({
-        signal: abortRef.current.signal,
+        signal,
         onProgress: (next) => {
-          if (aliveRef.current) setProgress((prev) => ({ ...prev, ...next }));
+          if (!signal.aborted && aliveRef.current) setProgress((prev) => ({ ...prev, ...next }));
         },
       });
+      if (signal.aborted) return;
       modelRef.current = model;
     } catch (error) {
+      if (signal.aborted) return;
       busyRef.current = false;
       releaseCamera();
       if (!aliveRef.current) return;
@@ -185,7 +188,7 @@ export default function MoodScanner({ onPickByHand }) {
     // 3. One frame, one estimate, camera off.
     setPhase("preview");
     busyRef.current = false;
-    await runEstimate();
+    await runEstimate(signal);
   }, [releaseCamera, runEstimate]);
 
   const cancel = useCallback(() => {
@@ -198,6 +201,14 @@ export default function MoodScanner({ onPickByHand }) {
     releaseCamera();
     setPhase("idle");
   }, [releaseCamera]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && (busyRef.current || streamRef.current)) cancel();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [cancel]);
 
   const errorCopy = errorCode ? MOOD_ERROR_COPY[errorCode] || MOOD_ERROR_COPY["camera-error"] : null;
   const live = phase === "preview" || phase === "estimating";
@@ -250,7 +261,7 @@ export default function MoodScanner({ onPickByHand }) {
             </ul>
             <div className="row" style={{ justifyContent: "center", marginTop: 6 }}>
               <button type="button" className="btn btn--primary" onClick={start}>
-                <Icon name="camera" size={18} /> Allow camera
+                <Icon name="camera" size={18} /> Allow camera &amp; play
               </button>
               <button type="button" className="btn btn--ghost" onClick={onPickByHand}>
                 Pick a mood by hand

@@ -28,6 +28,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   onboarded: false,
   history: [],
   likes: [],
+  favourites: [],
   dislikes: [],
   hidden: [],
   updatedAt: null,
@@ -37,8 +38,8 @@ export const DEFAULT_PREFERENCES = Object.freeze({
 /* helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-const isBrowser =
-  typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+const isBrowser = typeof window !== "undefined";
+let memoryOnly = false;
 
 let memoryFallback = null; // used when localStorage is blocked or full
 const listeners = new Set();
@@ -87,7 +88,7 @@ function sanitizeHistory(entries) {
     .slice(0, MAX_HISTORY)
     .map((entry) => ({
       videoId: entry.videoId.slice(0, 64),
-      source: entry.source === "instagram" ? "instagram" : "youtube",
+      source: ["instagram", "nasa", "original"].includes(entry.source) ? entry.source : "youtube",
       language: LANGUAGE_CODES.includes(entry.language) ? entry.language : null,
       category: CATEGORY_IDS.includes(entry.category) ? entry.category : null,
       watchedSeconds: Number.isFinite(entry.watchedSeconds) ? Math.max(0, entry.watchedSeconds) : 0,
@@ -112,6 +113,7 @@ export function normalizePreferences(raw) {
     onboarded: source.onboarded === true,
     history: sanitizeHistory(source.history),
     likes: sanitizeIdList(source.likes, FEEDBACK_LIMIT),
+    favourites: sanitizeIdList(source.favourites, FEEDBACK_LIMIT),
     dislikes: sanitizeIdList(source.dislikes, FEEDBACK_LIMIT),
     hidden: sanitizeIdList(source.hidden, FEEDBACK_LIMIT),
     updatedAt: typeof source.updatedAt === "string" ? source.updatedAt : null,
@@ -123,7 +125,7 @@ export function normalizePreferences(raw) {
 /* ------------------------------------------------------------------ */
 
 function readRaw() {
-  if (isBrowser) {
+  if (isBrowser && !memoryOnly) {
     try {
       return window.localStorage.getItem(PREFERENCES_STORAGE_KEY);
     } catch {
@@ -138,7 +140,9 @@ function writeRaw(serialized) {
   if (isBrowser) {
     try {
       window.localStorage.setItem(PREFERENCES_STORAGE_KEY, serialized);
+      memoryOnly = false;
     } catch {
+      memoryOnly = true;
       // Quota or blocked storage: memory copy keeps this session working.
     }
   }
@@ -155,7 +159,11 @@ function attachStorageListener() {
   storageListenerAttached = true;
   // Keep other tabs in sync.
   window.addEventListener("storage", (event) => {
-    if (event.key === PREFERENCES_STORAGE_KEY) notify();
+    if (event.key === PREFERENCES_STORAGE_KEY || event.key === null) {
+      memoryOnly = false;
+      memoryFallback = event.newValue;
+      notify();
+    }
   });
 }
 
@@ -195,8 +203,9 @@ export async function clearPreferences() {
   if (isBrowser) {
     try {
       window.localStorage.removeItem(PREFERENCES_STORAGE_KEY);
+      memoryOnly = false;
     } catch {
-      /* ignore */
+      memoryOnly = true;
     }
   }
   const defaults = clone(DEFAULT_PREFERENCES);
@@ -214,7 +223,7 @@ export function subscribePreferences(listener) {
 
 /** Where the data lives right now. Used for the honest label in the UI. */
 export function getStorageKind() {
-  if (!isBrowser) return "memory";
+  if (!isBrowser || memoryOnly) return "memory";
   try {
     const probe = "__moodreels_probe__";
     window.localStorage.setItem(probe, "1");

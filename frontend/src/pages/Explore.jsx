@@ -1,365 +1,181 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import Reveal from "../components/Reveal.jsx";
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icons.jsx";
-import LanguageChip from "../components/LanguageChip.jsx";
-import useBackendHealth from "../hooks/useBackendHealth.js";
-import { LANGUAGES, CATEGORIES } from "../data/content.js";
-import { MOOD_LABELS } from "../lib/mood.js";
-import { buildPlan, MAX_LANGUAGES } from "../lib/plan.js";
-import { usePreferences } from "../context/PreferencesContext.jsx";
+import Player, { Reaction } from "../components/Player.jsx";
 import { useMood } from "../context/MoodContext.jsx";
+import { usePreferences } from "../context/PreferencesContext.jsx";
+import { LANGUAGES, CATEGORIES } from "../data/content.js";
+import { VIDEOS } from "../data/videos.js";
+import { byId, category, language, moods, collection, discover, mediaUrl, moodQueue } from "../lib/feed.js";
 
-export default function Explore() {
-  const {
-    ready,
-    languages,
-    categories,
-    toggleLanguage,
-    toggleCategory,
-    resetAll,
-    onboarded,
-  } = usePreferences();
-  const { mood, chooseMood, clearMood } = useMood();
-  const [copied, setCopied] = useState("");
+const features = [
+  ["nasa-31281", "Watch the aurora ripple across Earth from the International Space Station."],
+  ["4_eEgJhsBMo", "Step into the courtyard with NTR and Ram Charan for RRR’s dance number."],
+  ["JaV6UCa5ld0", "Drift above the rolling green hills of Kerala with a view from the clouds."],
+  ["hFZFjoX2cGg", "Can a backyard obstacle course outsmart the squirrels at Mark Rober’s bird feeder?"],
+];
+const tabs = [["favourites", "Saved", "bookmark"], ["likes", "Liked", "heart"], ["history", "History", "history"]];
 
-  const health = useBackendHealth();
-  const plan = useMemo(
-    () => buildPlan({ languages, categories, mood }),
-    [languages, categories, mood]
-  );
+function Artwork({ item, hero = false }) {
+  const [retry, setRetry] = useState(false);
+  const [missing, setMissing] = useState(false);
+  if (missing) return <div className="no-art"><Icon name="film" size={45} /> {item.creator}</div>;
+  const size = hero && !retry ? "maxresdefault" : "hqdefault";
+  return <img className={item.src || size === "maxresdefault" ? "" : "yt-art"} alt=""
+    loading={hero ? "eager" : "lazy"}
+    src={mediaUrl(item, "poster") || "https://i.ytimg.com/vi/" + item.id + "/" + size + ".jpg"}
+    onLoad={event => { if (event.currentTarget.naturalWidth <= 120 && size === "maxresdefault") setRetry(true); }}
+    onError={() => { if (item.src || retry || !hero) setMissing(true); else setRetry(true); }} />;
+}
 
-  const youtubeSearchUrl = plan
-    ? `https://www.youtube.com/results?search_query=${encodeURIComponent(
-        plan.params.find(([key]) => key === "q")[1]
-      )}`
-    : null;
+function Spotlight({ play }) {
+  const [index, setIndex] = useState(0);
+  const [id, description] = features[index];
+  const item = byId.get(id);
+  const shift = n => setIndex((index + n + features.length) % features.length);
+  return <section className="spotlight" aria-label="Featured videos">
+    <div className="spot-art"><Artwork item={item} key={id} hero /></div>
+    <div className="spot-body" aria-live="polite">
+      <div className="spot-tag"><Icon name="spark" size={17} /> Spotlight <span/> {item.creator}</div>
+      <h1>{item.title}</h1>
+      <p>{description}</p>
+      <div className="actions">
+        <button className="action solid" onClick={() => play(item, features.map(([key]) => byId.get(key)))}>
+          <Icon name="play" fill="currentColor" size={19} /> Watch now
+        </button>
+        <Link className="action scan-cta" to="/mood"><Icon name="scan" size={18} /> Scan &amp; play</Link>
+      </div>
+    </div>
+    <div className="spot-pager">
+      <div className="spot-dots">{features.map(([key], i) =>
+        <button key={key} aria-label={"Feature " + byId.get(key).title} aria-pressed={i === index}
+          onClick={() => setIndex(i)}><span /></button>)}</div>
+      <button className="circle" onClick={() => shift(-1)} aria-label="Previous feature"><Icon name="prev" /></button>
+      <button className="circle" onClick={() => shift(1)} aria-label="Next feature"><Icon name="next" /></button>
+    </div>
+  </section>;
+}
 
-  const copyPlan = async () => {
-    if (!plan) return;
-    const text = [
-      plan.endpoint,
-      ...plan.params.map(([key, value]) => `  ${key}=${value}`),
-      "",
-      "our feed request:",
-      ...plan.feedParams.map(([key, value]) => `  ${key}=${value}`),
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied("Request copied to the clipboard.");
-    } catch {
-      setCopied("The browser blocked clipboard access. Select the text manually.");
-    }
-    setTimeout(() => setCopied(""), 4000);
+function Card({ item, open }) {
+  return <article className="tile">
+    <button className="tile-play" onClick={open} aria-label={"Play " + item.title}>
+      <div className="tile-art">
+        <Artwork item={item} />
+        <span className="tile-source">{item.original ? "Original" : item.src ? "NASA" : "YouTube"}</span>
+        <span className="tile-icon"><Icon name="play" size={18} fill="currentColor" /></span>
+      </div>
+      <div className="tile-title">{item.title}</div>
+      <div className="tile-meta">{language(item.lang)} · {category(item.categories[0])}</div>
+      <div className="tile-by">{item.creator}</div>
+    </button>
+    <div className="tile-buttons">
+      <Reaction item={item} kind="likes" compact />
+      <Reaction item={item} compact />
+    </div>
+  </article>;
+}
+
+export default function Explore({ library = false, home = false }) {
+  const { preferences, ready, storageKind } = usePreferences();
+  const { label, chooseMood, clearMood } = useMood();
+  const [params, setParams] = useSearchParams();
+  const tab = tabs.some(([k]) => k === params.get("list")) ? params.get("list") : "favourites";
+  const [lang, setLang] = useState("");
+  const [topic, setTopic] = useState("");
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(home ? 12 : 24);
+  const [queue, setQueue] = useState(null);
+  const current = byId.get(params.get("watch"));
+  const results = library ? collection(preferences, tab) :
+    discover(preferences, { mood: label, lang, topic, query });
+  const playbackQueue = queue?.includes(current) ? queue : VIDEOS;
+  const change = (key, value, replace = false) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace, preventScrollReset: true });
   };
-
-  const resetFilters = () => {
-    resetAll();
+  const play = (item, list) => {
+    setQueue(list);
+    change("watch", item.id);
+  };
+  const playMood = id => {
+    if (label === id) return clearMood();
+    chooseMood(id);
+    const list = moodQueue(preferences, id, { lang, topic, query });
+    if (list.length) play(list[0], list);
+  };
+  const reset = () => {
+    setLang("");
+    setTopic("");
+    setQuery("");
     clearMood();
-    setCopied("");
   };
+  const filtering = !!(lang || topic || label || query);
 
-  const healthLabel = {
-    checking: { cls: "pill--soon", text: "Checking backend…" },
-    online: { cls: "pill--live", text: "Backend reachable" },
-    offline: { cls: "pill--off", text: "Backend not reachable" },
-  }[health.state];
-
-  return (
-    <>
-      <div className="pagehead">
-        <div className="container">
-          <Reveal>
-            <span className="eyebrow">Explore videos</span>
-            <h1 className="h1" style={{ marginTop: 16 }}>
-              Build the feed <span className="grad-text">request</span>.
-            </h1>
-            <p className="lead">
-              These filters read your saved preferences and your current mood. A change here is
-              saved at once and is also used by the planner on the home page. The video grid is
-              not connected yet: it opens in Phase 4.
-            </p>
-          </Reveal>
-          <Reveal delay={100} className="pagehead__meta">
-            <span className={`pill ${ready ? "pill--live" : "pill--soon"}`}>
-              <span className="dot" /> {ready ? "Preferences loaded" : "Loading preferences…"}
-            </span>
-            <span className="pill">
-              {languages.length} language{languages.length === 1 ? "" : "s"} · {categories.length}{" "}
-              categor{categories.length === 1 ? "y" : "ies"} ·{" "}
-              {mood ? `mood: ${mood.label}` : "no mood"}
-            </span>
-            <Link to="/mood" className="pill">
-              AI Mood
-            </Link>
-            <Link to="/profile" className="pill">
-              Edit in Profile
-            </Link>
-            {!onboarded && (
-              <Link to="/welcome" className="pill pill--soon">
-                Finish setup
-              </Link>
-            )}
-          </Reveal>
+  return <div className="container hub">
+    {home && <Spotlight play={play} />}
+    <div className="between hub-head">
+      {home ? <h2>For you</h2> : <h1>{library ? "Your favourites" : "Explore"}</h1>}
+      {home ? <Link className="sub-link" to="/explore">Explore all <Icon name="arrow" size={17} /></Link> :
+        library ? <Link className="sub-link" to="/explore">Find videos <Icon name="arrow" size={17} /></Link> :
+        <label className="search-field"><Icon name="search" size={19} /><input type="search"
+          autoFocus={params.has("search")} placeholder="Search titles, creators, topics"
+          value={query} aria-label="Search videos" onChange={e => setQuery(e.target.value)} /></label>}
+    </div>
+    {library ? <>
+      <div className="filter-bar" aria-label="Library collections">
+        {tabs.map(([key, title, icon]) =>
+          <button key={key} aria-pressed={tab === key} onClick={() => change("list", key, true)}>
+            <Icon name={icon} size={17} />{title} <span>{collection(preferences, key).length}</span>
+          </button>)}
+      </div>
+      <p className="feed-count">{storageKind === "memory" ? "Available for this visit only." : "Saved in this browser on this device."}</p>
+    </> : <>
+      <div className="discovery">
+        <div className="filter-bar" role="group" aria-label="Filter by mood">
+          <button aria-pressed={!label} onClick={clearMood}>All moods</button>
+          {moods.map(m => <button key={m.id} aria-pressed={label === m.id}
+            onClick={() => playMood(m.id)}>
+            <Icon name={m.icon} size={18} />{m.name}
+          </button>)}
+          <Link className="scan-link" to="/mood"><Icon name="scan" size={19} /> Scan & play</Link>
+        </div>
+        <div className="selectors">
+          <select value={lang} onChange={e => setLang(e.target.value)} aria-label="Language">
+            <option value="">All languages</option>
+            {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
+            <option value="all">Visuals</option>
+          </select>
+          <select value={topic} onChange={e => setTopic(e.target.value)} aria-label="Category">
+            <option value="">All categories</option>
+            {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
         </div>
       </div>
-
-      <section className="section" style={{ paddingTop: 20 }}>
-        <div className="container explore__layout">
-          {/* ---------- Filters ---------- */}
-          <aside className="explore__aside">
-            <Reveal className="glass filterpanel">
-              <div className="filterpanel__head">
-                <h3>Languages</h3>
-                <button type="button" className="textbtn" onClick={resetFilters}>
-                  Reset all
-                </button>
-              </div>
-              <div className="planner__chips">
-                {LANGUAGES.map((lang) => (
-                  <LanguageChip
-                    key={lang.code}
-                    lang={lang}
-                    pressed={languages.includes(lang.code)}
-                    onClick={() => toggleLanguage(lang.code)}
-                  />
-                ))}
-              </div>
-              <p className="dim" style={{ fontSize: "0.76rem", marginTop: 12 }}>
-                Up to {MAX_LANGUAGES}. The first language sets <code>relevanceLanguage</code>.
-                Saved automatically.
-              </p>
-            </Reveal>
-
-            <Reveal delay={80} className="glass filterpanel">
-              <div className="filterpanel__head">
-                <h3>Categories</h3>
-                <span className="dim" style={{ fontSize: "0.76rem" }}>
-                  {categories.length} on
-                </span>
-              </div>
-              <div className="planner__chips">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className="chip"
-                    aria-pressed={categories.includes(cat.id)}
-                    onClick={() => toggleCategory(cat.id)}
-                    title={cat.hint}
-                  >
-                    <Icon name={cat.icon} size={16} /> {cat.name}
-                  </button>
-                ))}
-              </div>
-              {!categories.length && (
-                <p className="dim" style={{ fontSize: "0.76rem", marginTop: 12 }}>
-                  Pick at least one category to build a request.
-                </p>
-              )}
-            </Reveal>
-
-            <Reveal delay={140} className="glass filterpanel">
-              <div className="filterpanel__head">
-                <h3>Mood filter</h3>
-                <Link to="/mood" className="textbtn">
-                  Open AI Mood
-                </Link>
-              </div>
-              <div className="planner__chips">
-                <button type="button" className="chip" aria-pressed={!mood} onClick={clearMood}>
-                  Skip it
-                </button>
-                {MOOD_LABELS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="chip"
-                    aria-pressed={mood?.label === item.id}
-                    onClick={() => chooseMood(item.id, { source: "manual" })}
-                  >
-                    <Icon name={item.icon} size={16} /> {item.label}
-                  </button>
-                ))}
-              </div>
-              <p className="dim" style={{ fontSize: "0.76rem", marginTop: 12 }}>
-                {mood
-                  ? `In use: ${mood.label} (${mood.source}). A choice here replaces the camera estimate.`
-                  : "No mood selected. The camera estimate and manual choices appear here."}
-              </p>
-            </Reveal>
-          </aside>
-
-          {/* ---------- Results area ---------- */}
-          <div>
-            <Reveal className="glass resultpanel">
-              <div className="resultpanel__art" aria-hidden="true">
-                🎬
-              </div>
-              <h2 className="resultpanel__title">No live videos yet</h2>
-              <p className="resultpanel__body">
-                This page does not show invented videos. To stream results here, three things
-                must be true. You can check the first one yourself with the status card below.
-              </p>
-
-              <ul className="reqlist">
-                <li>
-                  <span>Backend service answering</span>
-                  <span className={`pill ${healthLabel.cls}`} style={{ fontSize: "0.72rem" }}>
-                    <span className="dot" />{" "}
-                    {health.state === "checking"
-                      ? "checking"
-                      : health.state === "online"
-                      ? "online"
-                      : "offline"}
-                  </span>
-                </li>
-                <li>
-                  <span>
-                    YouTube Data API key on the server: <code>YOUTUBE_API_KEY</code>
-                  </span>
-                  <span className="pill" style={{ fontSize: "0.72rem" }}>
-                    not provided
-                  </span>
-                </li>
-                <li>
-                  <span>
-                    Feed endpoints from Phase 4: <code>GET /api/feed</code>
-                  </span>
-                  <span className="pill" style={{ fontSize: "0.72rem" }}>
-                    Phase 4
-                  </span>
-                </li>
-              </ul>
-
-              {plan && (
-                <div className="resultpanel__actions">
-                  <a
-                    className="btn btn--ghost btn--sm"
-                    href={youtubeSearchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Preview this search on YouTube
-                  </a>
-                  <button type="button" className="btn btn--ghost btn--sm" onClick={copyPlan}>
-                    Copy request
-                  </button>
-                </div>
-              )}
-
-              {copied && (
-                <p className="pill pill--live" role="status">
-                  {copied}
-                </p>
-              )}
-
-              <p className="dim" style={{ fontSize: "0.78rem", maxWidth: "54ch" }}>
-                The YouTube button opens a normal YouTube search in a new tab. It is not our
-                feed and it is not personalised by MOODREELS AI.
-              </p>
-            </Reveal>
-
-            {/* Request preview + backend status */}
-            <div className="grid" style={{ marginTop: 16, gridTemplateColumns: "1fr" }}>
-              <Reveal delay={80} className="glass filterpanel">
-                <div className="filterpanel__head">
-                  <h3>Current request plan</h3>
-                  <span className="dim" style={{ fontSize: "0.76rem" }}>
-                    from your preferences and mood
-                  </span>
-                </div>
-
-                {plan ? (
-                  <>
-                    <dl className="planner__query" style={{ fontSize: "0.78rem" }}>
-                      {plan.params.map(([key, value]) => (
-                        <div key={key}>
-                          <dt>{key}</dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-
-                    <p className="planner__out-label" style={{ display: "block", margin: "16px 0 8px" }}>
-                      Mood and language filter
-                    </p>
-                    <dl className="planner__query" style={{ fontSize: "0.78rem" }}>
-                      {plan.feedParams.map(([key, value]) => (
-                        <div key={key}>
-                          <dt>{key}</dt>
-                          <dd>
-                            {value}
-                            {key === "mood" && value === "none" ? " — no mood chosen" : ""}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-
-                    <div className="summary-tags">
-                      {plan.summary.languages.map((l) => (
-                        <span key={l} className="summary-tag">
-                          {l}
-                        </span>
-                      ))}
-                      {plan.summary.categories.map((c) => (
-                        <span key={c} className="summary-tag">
-                          {c}
-                        </span>
-                      ))}
-                      <span className="summary-tag">mood: {plan.summary.mood}</span>
-                    </div>
-                  </>
-                ) : (
-                  <p className="planner__empty">
-                    Choose at least one category. Languages are already saved
-                    {languages.length ? `: ${languages.join(", ")}` : ""}.
-                  </p>
-                )}
-              </Reveal>
-
-              <Reveal delay={120} className="glass filterpanel">
-                <div className="filterpanel__head">
-                  <h3>Backend status</h3>
-                  <button type="button" className="textbtn" onClick={health.retry}>
-                    Check again
-                  </button>
-                </div>
-                <div className="statusrow">
-                  <span className={`pill ${healthLabel.cls}`}>
-                    <span className="dot" /> {healthLabel.text}
-                  </span>
-                </div>
-                <p className="dim" style={{ fontSize: "0.78rem", marginTop: 10 }}>
-                  Request: <code>{health.baseUrl}/api/health</code>
-                  {health.detail ? ` · ${health.detail}` : ""}
-                </p>
-                <p className="dim" style={{ fontSize: "0.78rem", marginTop: 8 }}>
-                  The service is not started in this environment, so “offline” is the expected
-                  result here. Start it with the commands in the README.
-                </p>
-              </Reveal>
-            </div>
-
-            <Reveal delay={60} className="notice notice--info" style={{ marginTop: 16 }}>
-              <span className="notice__icon" aria-hidden="true">
-                i
-              </span>
-              <span>
-                <strong>Honest state.</strong> This page has no sample videos, no fake creators
-                and no placeholder cards. It will show real results only after Phase 4 connects
-                the YouTube Data API.
-              </span>
-            </Reveal>
-
-            <div style={{ marginTop: 22 }}>
-              <Link to="/how-it-works" className="link-arrow">
-                How the feed will work <Icon name="arrow" size={16} />
-              </Link>
-            </div>
-          </div>
-        </div>
+      <div className="feed-count between" role="status">
+        <span>{results.length} {results.length === 1 ? "video" : "videos"}{label && " · " + moods.find(m => m.id === label)?.name}
+          {!filtering && " · Prioritising " + preferences.languages.map(language).join(", ")}</span>
+        {filtering ? <button onClick={reset}>Clear filters</button> : <Link to="/welcome">Tune your feed</Link>}
+      </div>
+    </>}
+    {!ready ? <p role="status">Loading videos…</p> : results.length ? <>
+      <section className="tile-grid" aria-label="Videos">
+        {results.slice(0, limit).map(item => <Card key={item.id} item={item} open={() => play(item, results)} />)}
       </section>
-    </>
-  );
+      {limit < results.length && <div className="more">
+        <button className="action" onClick={() => setLimit(n => n + 12)}>Show more videos</button>
+      </div>}
+    </> : <div className="empty">
+      <Icon name={library ? "bookmark" : "search"} size={40} />
+      <h2>{library ? ({ favourites: "Save your first video", likes: "Nothing liked yet", history: "No plays yet" })[tab] : "No matches for these filters"}</h2>
+      <p>{!library ? "Try another language, category or mood." : tab === "history" ?
+        "Videos appear here when playback starts." : tab === "likes" ? "Tap the heart on any video to add it here." :
+        "Tap the bookmark on a video to come back to it later."}</p>
+      {library ? <Link className="action solid" to="/explore">Explore videos</Link> :
+        <button className="action solid" onClick={reset}>Show all videos</button>}
+    </div>}
+    {current && <Player queue={playbackQueue} current={playbackQueue.indexOf(current)}
+      onSelect={i => change("watch", playbackQueue[i].id, true)} close={() => change("watch", null, true)} />}
+  </div>;
 }

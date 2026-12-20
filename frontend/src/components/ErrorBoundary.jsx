@@ -38,7 +38,7 @@ export default class ErrorBoundary extends Component {
             <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
               Reload the page <Icon name="arrow" size={18} />
             </button>
-            <a className="btn btn--ghost" href="/">
+            <a className="btn btn--ghost" href={import.meta.env.BASE_URL}>
               Go to home
             </a>
           </div>

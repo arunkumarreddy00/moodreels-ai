@@ -12,7 +12,7 @@ export default function BottomNav() {
       {BOTTOM_NAV.map((item) => {
         const [path, hash = ""] = item.to.split("#");
         const active =
-          location.pathname === path && (hash ? location.hash === `#${hash}` : location.hash === "");
+          (location.pathname.replace(/\/$/, "") || "/") === path && (hash ? location.hash === `#${hash}` : location.hash === "");
         return (
           <Link
             key={item.to}

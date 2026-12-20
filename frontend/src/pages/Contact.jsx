@@ -58,7 +58,7 @@ export default function Contact() {
             </h1>
             <p className="lead">
               This form writes your message into your own mail app and sends it from your
-              address. There is no server inbox in Phase 1, so nothing is silently stored.
+              address. You can review your message before sending it.
             </p>
           </Reveal>
         </div>

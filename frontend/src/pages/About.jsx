@@ -58,8 +58,7 @@ export default function About() {
             </p>
             <p className="lead" style={{ marginTop: 14 }}>
               MOODREELS AI puts the choice first. You pick the languages and the categories. An
-              optional on-device expression estimate adds a small nudge. Your likes, hides and
-              watch time do the rest.
+              optional expression estimate filters the feed. Likes and recent plays help order it.
             </p>
           </Reveal>
 
@@ -88,7 +87,7 @@ export default function About() {
                 <span className="checklist__icon" aria-hidden="true">
                   ✓
                 </span>
-                Respect YouTube and Instagram terms, even when a shortcut is tempting.
+                Credit creators and link to the original video.
               </li>
             </ul>
           </Reveal>
@@ -121,7 +120,7 @@ export default function About() {
           <SectionHead
             eyebrow="Where we are"
             title="Eight phases, in order"
-            lead="Phase 1 is this website. Everything else follows on the same track."
+            lead="The web player is available today. Live search and the Android app are planned."
           />
           <Reveal>
             <PhaseTimeline />
