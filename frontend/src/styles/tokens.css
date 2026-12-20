@@ -1,0 +1,49 @@
+:root {
+  /* Surfaces */
+  --bg-900: #06050e;
+  --bg-800: #0a0818;
+  --bg-700: #110d24;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  /* Text */
+  --text: #f5f3ff;
+  --muted: #aba5c9;
+  --dim: #7f7999;
+
+  /* Brand */
+  --purple: #a855f7;
+  --violet: #7c3aed;
+  --indigo: #6366f1;
+  --blue: #3b82f6;
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+  --green: #34d399;
+  --amber: #fbbf24;
+
+  --grad-primary: linear-gradient(115deg, #a855f7 0%, #6366f1 52%, #22d3ee 100%);
+  --grad-soft: linear-gradient(140deg, rgba(168, 85, 247, 0.22), rgba(34, 211, 238, 0.12));
+
+  /* Shape */
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  /* Depth */
+  --shadow-sm: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  --glow: 0 20px 60px -22px rgba(124, 58, 237, 0.65);
+
+  /* Type */
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* Layout */
+  --max: 1180px;
+  --gutter: clamp(18px, 4vw, 40px);
+  --nav-h: 74px;
+  --ease: cubic-bezier(0.22, 0.72, 0.28, 1);
+}

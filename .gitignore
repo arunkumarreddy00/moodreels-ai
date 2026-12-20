@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets — never commit real keys
+.env
+.env.local
+.env.*.local
+*.pem
+*.keystore
+*.jks
+
+# Local test assets (photos of people must stay local)
+frontend/public/__test__/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
