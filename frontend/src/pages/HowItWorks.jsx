@@ -4,7 +4,7 @@ import Icon from "../components/Icons.jsx";
 export default function HowItWorks({ features = false }) {
   const sections = [
     ["globe", "Pick your languages", "Choose one or more languages and topics in Profile. Your picks appear first. Use the Explore filters when you want only one language or category.", "/welcome", "Choose languages"],
-    ["spark", "Find a mood", "Choose Upbeat, Easygoing, Curious or Wind down. Pick a mood or allow a one-frame scan to start a matching reel. Playback starts muted. Use Auto-next to control the queue.", "/mood", "Choose a mood"],
+    ["spark", "Scan for a meme", "Scan your face or choose a selfie to play one Telugu meme. Playback stops when it ends. Scan again for another, or browse videos by mood in Explore.", "/mood", "Try a scan"],
     ["compass", "Explore the catalogue", "Search titles, topics and creators. Open a video and use the arrows to move through your results. If a player is blocked, open the original source.", "/explore", "Explore videos"],
     ["heart", "Like a video", "Tap the heart to add a video to Liked and give similar topics a boost. Tap again to undo. These likes are local to MoodReels.", "/favourites?list=likes", "See likes"],
     ["bookmark", "Keep your favourites", "Use the bookmark to save a video separately from your likes. Favourites and history stay in this browser, even after a reload.", "/favourites", "See saved videos"],

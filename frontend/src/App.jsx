@@ -2,6 +2,9 @@ import { Routes, Route } from "react-router-dom";
 import { PreferencesProvider } from "./context/PreferencesContext.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { MoodProvider } from "./context/MoodContext.jsx";
+import StudioProvider from "./context/StudioContext.jsx";
+import { onThisComputer } from "./lib/studio.js";
+import Owner from "./pages/Owner.jsx";
 import Mood from "./pages/Mood.jsx";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
@@ -20,6 +23,7 @@ export default function App() {
   return (
     <PreferencesProvider>
       <MoodProvider>
+        <StudioProvider>
         <ErrorBoundary>
           <Routes>
         <Route element={<Layout />}>
@@ -29,6 +33,7 @@ export default function App() {
           <Route path="/features" element={<Features />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/favourites" element={<Explore library />} />
+          <Route path="/admin" element={onThisComputer ? <Owner /> : <NotFound />} />
           <Route path="/mood" element={<Mood />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/download" element={<Download />} />
@@ -39,6 +44,7 @@ export default function App() {
         </Route>
           </Routes>
         </ErrorBoundary>
+        </StudioProvider>
       </MoodProvider>
     </PreferencesProvider>
   );

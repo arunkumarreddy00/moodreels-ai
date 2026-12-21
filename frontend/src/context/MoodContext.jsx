@@ -17,12 +17,13 @@ export function useMood() {
 
 export function MoodProvider({ children }) {
   const [mood, setMood] = useState(null); // { label, source, confidence }
+  const [adultComedy, setAdultComedy] = useState(false); // explicit opt-in, memory only
 
   const chooseMood = useCallback((label, options = {}) => {
     if (!MOOD_LABEL_IDS.includes(label)) return;
     setMood({
       label,
-      source: options.source === "camera" ? "camera" : "manual",
+      source: ["camera", "photo"].includes(options.source) ? options.source : "manual",
       confidence: Number.isFinite(options.confidence) ? options.confidence : null,
     });
   }, []);
@@ -30,8 +31,9 @@ export function MoodProvider({ children }) {
   const clearMood = useCallback(() => setMood(null), []);
 
   const value = useMemo(
-    () => ({ mood, label: mood?.label || null, source: mood?.source || null, chooseMood, clearMood }),
-    [mood, chooseMood, clearMood]
+    () => ({ mood, label: mood?.label || null, source: mood?.source || null,
+      chooseMood, clearMood, adultComedy, setAdultComedy }),
+    [mood, chooseMood, clearMood, adultComedy]
   );
 
   return <MoodContext.Provider value={value}>{children}</MoodContext.Provider>;

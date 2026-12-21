@@ -1,0 +1,38 @@
+.cinema:has(.spoken) { width:min(575px,96vw); }
+.spoken {
+  --hot:#ffd29f;
+  --glow:#813931;
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; gap:clamp(10px,1.9dvh,24px); padding:22px clamp(14px,3vw,32px);
+  border:1px solid #ffffff24; border-radius:18px; margin:12px 0;
+  min-height:clamp(295px,50dvh,530px);
+  background:radial-gradient(ellipse at 50% -10%,var(--glow),transparent 79%),#1f152e;
+}
+.spoken[data-mood=surprised] { --hot:#ffc2e3; --glow:#7e225f; }
+.spoken[data-mood=neutral] { --hot:#dcd2ff; --glow:#53378c; }
+.spoken[data-mood=tired] { --hot:#bcf5ff; --glow:#215770; }
+.voice-mark,.voice-bars { display:flex; align-items:center; justify-content:center; color:var(--hot); }
+.voice-mark { gap:6px; font-weight:700; font-size:.69rem; text-transform:uppercase; letter-spacing:.12em; }
+.voice-face { font-size:clamp(3.3rem,10dvh,6rem); line-height:1.25; filter:drop-shadow(0 9px 14px #0005); }
+.roast-lines { line-height:1.55; text-wrap:balance; font-weight:700; font-size:clamp(1.16rem,2.6vw,1.55rem); }
+.punch { margin-top:10px; font-size:1.13em; color:var(--hot); visibility:hidden; }
+.punch.ready { visibility:visible; animation:roast-in .24s ease-out; }
+.voice-bars { height:37px; gap:4px; }
+.voice-bars i { width:4px; border-radius:9px; background:currentColor; }
+.spoken[data-active=true] .voice-bars i { animation:voice-beat .42s ease-in-out infinite alternate; }
+.voice-progress { position:absolute; inset:auto 0 0; height:4px; background:var(--hot); transform-origin:left; animation:voice-time linear forwards; }
+.voice-tools .audio-switch,.repeat-voice { min-height:35px; color:var(--accent); }
+.voice-tools .reel-link { font-size:.79rem; }
+@keyframes voice-time { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+@keyframes voice-beat { from { transform:scaleY(.3) } to { transform:scaleY(1) } }
+@keyframes roast-in { from { transform:translateY(8px); opacity:0; } to { transform:none; opacity:1; } }
+@media (prefers-reduced-motion:reduce) {
+  .spoken[data-active=true] .voice-bars i,.voice-progress,.punch.ready { animation:none; }
+}
+@media (max-height:730px) {
+  .spoken { gap:8px; min-height:280px; padding-block:14px; }
+  .voice-face { font-size:3.1rem; }
+  .roast-lines { font-size:1.1rem; }
+  .voice-bars { height:30px; }
+}

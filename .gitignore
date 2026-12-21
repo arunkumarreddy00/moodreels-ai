@@ -18,6 +18,9 @@ __pycache__/
 # Local test assets (photos of people must stay local)
 frontend/public/__test__/
 
+# Private local preview library and uploads
+.moodreels-local/
+
 # Editor and OS files
 .DS_Store
 Thumbs.db

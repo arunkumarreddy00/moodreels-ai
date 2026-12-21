@@ -19,7 +19,7 @@ export default function Privacy() {
             </p>
           </Reveal>
           <Reveal delay={100} className="pagehead__meta">
-            <span className="pill">Last updated: 20 December 2026</span>
+            <span className="pill">Updated 21 December 2026</span>
             <span className="pill">MoodReels website</span>
           </Reveal>
         </div>
@@ -42,10 +42,10 @@ export default function Privacy() {
               <h2 id="summary">Summary in five lines</h2>
               <ul>
                 <li>The camera is optional and never starts by itself.</li>
-                <li>Expression analysis runs on your device. Face frames are not saved or uploaded.</li>
-                <li>We show one of four visual labels, never a claim about your feelings.</li>
+                <li>MoodReels processes a photo or one camera frame on your device without storing or uploading the image.</li>
+                <li>Each scan uses one of four expression estimates to pick a single Telugu meme.</li>
                 <li>You control your languages, categories, history and camera permission.</li>
-                <li>The website loads media from YouTube and NASA.</li>
+                <li>The website loads media from YouTube, Instagram and NASA.</li>
               </ul>
             </Reveal>
 

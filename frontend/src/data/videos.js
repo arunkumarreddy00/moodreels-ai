@@ -1,5 +1,18 @@
+import { CINEMA } from "./cinema.js";
+import { REACTIONS, MOMENTS } from "./scanRoasts.js";
+import { CREATORS } from "./creators.js";
+import { INSTAGRAM } from "./instagram.js";
+
 // Short original clips ship with the site. External videos stay on their hosts.
 const shorts = [
+  ["biryani", "smiling", "Sharing my biryani"],
+  ["cricket", "smiling", "One run to win"],
+  ["walk", "neutral", "Wi-Fi in the wild"],
+  ["call", "neutral", "Group call dress code"],
+  ["wave", "surprised", "The awkward wave"],
+  ["sneeze", "surprised", "The one-sneeze workout"],
+  ["sheep", "tired", "Counting sheep"],
+  ["fish", "tired", "A question at 2 AM"],
   ["friday", "smiling", "Meeting cancelled"],
   ["snack", "smiling", "Just one biscuit"],
   ["loading", "neutral", "Still buffering"],
@@ -10,11 +23,16 @@ const shorts = [
   ["scroll", "tired", "One last reel"],
 ].map(([slug, mood, title]) => ({
   id: "mr-" + slug, lang: "en", mood, title, original: true,
-  creator: "MoodReels Originals", categories: ["comedy", "entertainment"],
+  creator: "MoodReels Originals", categories: ["memes", "comedy", "entertainment"],
   src: "reels/" + slug + ".mp4", poster: "reels/" + slug + ".png",
 }));
 
 export const VIDEOS = [
+  ...REACTIONS,
+  ...MOMENTS,
+  ...CINEMA,
+  ...CREATORS,
+  ...INSTAGRAM,
   ...shorts,
   {"id": "4_eEgJhsBMo", "lang": "te", "mood": "smiling", "categories": ["music", "movies", "entertainment"], "title": "Naatu Naatu · RRR", "creator": "T-Series Telugu"},
   {"id": "4f0SBRqA4HA", "lang": "te", "mood": "smiling", "categories": ["comedy", "entertainment"], "title": "The rental bicycle", "creator": "Filmymoji Shorts"},

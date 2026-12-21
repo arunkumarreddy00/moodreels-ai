@@ -67,7 +67,8 @@ export default function Footer() {
               video is stored or uploaded.
             </p>
             <p className="dim" style={{ fontSize: "0.86rem", marginTop: 10 }}>
-              Watch MoodReels Originals, YouTube and NASA. Likes and favourites stay in this browser.
+              Telugu roast intros use synthetic voices. Creator clips play separately.{" "}
+              <a href={import.meta.env.BASE_URL + "roasts/CREDITS.txt"}>Voice credits</a>
             </p>
           </div>
         </div>

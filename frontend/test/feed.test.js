@@ -15,6 +15,9 @@ test("All video references are unique and valid", () => {
     assert.ok(v.categories.every(c => CATEGORIES.some(category => category.id === c)));
     if (v.original) {
       for (const asset of [v.src, v.poster]) assert.ok(existsSync(new URL("../public/" + asset, import.meta.url)));
+    } else if (v.reel) {
+      assert.equal(v.id, "ig-" + v.reel);
+      assert.match(v.reel, /^[A-Za-z0-9_-]{11}$/);
     } else if (v.src) assert.equal(new URL(v.src).hostname, "assets.science.nasa.gov");
     else assert.match(v.id, /^[A-Za-z0-9_-]{11}$/);
   }
@@ -41,7 +44,7 @@ test("Filters and search combine without leaking other topics or languages", () 
   }
   assert.ok(discover(defaults)[0].lang === "te");
   assert.deepEqual(discover(defaults, { lang:"te", query:"FILMYMOJI", topic:"comedy" }).map(v => v.creator),
-    ["Filmymoji Shorts","Filmymoji Shorts"]);
+    ["Filmymoji Shorts","Filmymoji Shorts","Filmymoji Shorts"]);
   assert.equal(discover(defaults, {query:"absent-title-1234"}).length,0);
   assert.equal(discover({...defaults,hidden:["mr-plans"]}).some(v => v.id==="mr-plans"),false);
 });

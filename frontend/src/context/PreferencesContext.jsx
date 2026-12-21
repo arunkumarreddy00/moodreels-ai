@@ -154,7 +154,7 @@ export function PreferencesProvider({ children }) {
     commit((current) => ({
       history: [{
         videoId: item.id, language: item.lang, category: item.categories[0],
-        source: item.original ? "original" : item.src ? "nasa" : "youtube", watchedAt: new Date().toISOString(),
+        source: item.reel ? "instagram" : item.custom && item.src ? "local" : item.original ? "original" : item.src ? "nasa" : "youtube", watchedAt: new Date().toISOString(),
       }, ...current.history.filter((entry) => entry.videoId !== item.id)],
     }));
   }, [commit]);

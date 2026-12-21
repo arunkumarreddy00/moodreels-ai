@@ -8,6 +8,9 @@ import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/pages.css";
 import "./styles/library.css";
+import "./styles/roast.css";
+import "./styles/voice.css";
+import "./styles/studio.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

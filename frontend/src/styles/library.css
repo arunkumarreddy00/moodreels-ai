@@ -192,7 +192,41 @@ body::before,.aurora { display:none; }
 .cinema:has(.vertical) { width:min(600px,96vw); }
 .cinema .screen { margin-bottom:6px; }
 .cinema .title-line { margin-bottom:12px; }
-.mood-layout .mood-label { min-height:135px; }
+.scan-heading { flex-wrap:wrap; }
+.scan-heading p { margin-top:6px; font-size:.94rem; }
+.mix-options { display:flex; padding:4px; border-radius:32px; background:#171621; border:1px solid #ffffff21; }
+.mix-options button { border:0; border-radius:28px; color:var(--muted); background:none; font-size:.86rem; font-weight:600; min-height:40px; padding:0 15px; }
+.mix-options button[aria-pressed=true] { background:#cfbfff; color:#171026; }
+.mix-options button:hover { box-shadow:inset 0 0 0 1px var(--accent); }
+.mood-layout > *,.mood-layout .mood-label { min-width:0; }
+.mood-layout .mood-label { min-height:135px; padding:9px; gap:2px; }
+.mood-art { position:relative; display:block; aspect-ratio:16/9; border-radius:9px; overflow:hidden; background:#241e39; margin-bottom:6px; }
+.mood-art img { width:100%; height:100%; object-fit:cover; }
+.mood-play { position:absolute; bottom:7px; right:7px; background:#080819bc; display:grid; place-items:center; width:29px; height:29px; border-radius:100%; }
+.mood-art .no-art { inset:0; text-align:center; padding:10px; font-size:.8rem; }
+.mood-title { flex-wrap:wrap; }
+.adult-option { min-height:38px; padding:0 13px; color:var(--muted); font-size:.8rem; }
+.adult-option[aria-pressed=true] { color:var(--accent); border-color:var(--accent); }
+.age-confirm { font-size:.87rem; color:var(--muted); padding:14px; border:1px solid var(--border); border-radius:16px; }
+.age-confirm .actions { flex-wrap:wrap; margin-top:12px; }
+.popular-play { display:flex; align-items:center; text-align:left; gap:13px; margin-top:15px; width:100%; padding:12px 15px; background:#211b32; border:1px solid #b393fa55; border-radius:14px; color:var(--accent); font-weight:600; font-size:.93rem; }
+.popular-play small { display:block; font-weight:400; color:var(--muted); margin-top:2px; }
+.popular-play:hover { background:#33274d; }
+.cinema:has(.cinema-short) { width:min(610px,96vw); }
+.cinema-caption { margin:12px auto 6px; text-align:center; line-height:1.55; font-weight:700; color:#fff0bc; font-size:clamp(1rem,2.35vw,1.32rem); }
+.screen.cinema-short { aspect-ratio:auto; height:min(49dvh,620px); }
+.cinema:has(.cinema-short) .audio-switch { min-height:38px; padding:7px 15px; font-weight:600; border-radius:24px; color:#181226; background:#cfbfff; }
+.tile-title[lang=te] { font-size:1rem; line-height:1.65; }
+.mood-label__name,.mood-label__about { padding-left:4px; }
+.scanner__actions { display:grid; gap:10px; width:100%; max-width:310px; }
+.scanner__foot a { color:var(--accent); text-decoration:underline; }
+.scanner__foot svg { flex:none; }
+@media(max-width:600px) {
+  .mix-options { width:100%; }
+  .mix-options button { flex:auto; font-size:.79rem; padding:0 6px; }
+  .mood-layout .card,.mood-layout .scanner,.scanner__panel { padding:14px; }
+  .mood-layout .mood-play { width:23px; height:23px; bottom:4px; right:4px; }
+}
 .mood-layout .mood-label__name { font-size:1.04rem; }
 .mood-layout .mood-label__about { font-size:.83rem; }
 .scan-cta { backdrop-filter:blur(10px); }

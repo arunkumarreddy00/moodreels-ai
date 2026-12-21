@@ -24,7 +24,7 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="container navbar__inner">
-        <Logo />
+        <div className="brand-stack"><Logo /><span className="tagline">Navvukoo mawaa</span></div>
 
         <nav className="navbar__links" aria-label="Main">
           {NAV_LINKS.map((link) => (

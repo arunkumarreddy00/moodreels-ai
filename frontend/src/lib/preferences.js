@@ -88,7 +88,7 @@ function sanitizeHistory(entries) {
     .slice(0, MAX_HISTORY)
     .map((entry) => ({
       videoId: entry.videoId.slice(0, 64),
-      source: ["instagram", "nasa", "original"].includes(entry.source) ? entry.source : "youtube",
+      source: ["instagram", "nasa", "original", "local"].includes(entry.source) ? entry.source : "youtube",
       language: LANGUAGE_CODES.includes(entry.language) ? entry.language : null,
       category: CATEGORY_IDS.includes(entry.category) ? entry.category : null,
       watchedSeconds: Number.isFinite(entry.watchedSeconds) ? Math.max(0, entry.watchedSeconds) : 0,

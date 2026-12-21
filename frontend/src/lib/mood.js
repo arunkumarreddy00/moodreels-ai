@@ -5,12 +5,13 @@
  *   loadEstimator({ onProgress })  -> warm the model (lazy download, once)
  *   openCamera()                   -> MediaStream, after an explicit user tap
  *   estimateFromVideo(model, video)-> { label, confidence, isEstimate }
+ *   estimateFromPhoto(model, file, signal) -> local file, same expression scoring
  *   classifyExpression(categories) -> pure label scoring, testable without a camera
  *   stopStream(stream)             -> stop every track
  *
  * Privacy rules enforced here:
  *   - no frame is stored, copied to disk or sent over the network
- *   - the frame is passed straight from the <video> element to the model
+ *   - the model reads the camera directly or a temporary resized photo
  *   - only four visual labels are produced, never a statement about feelings
  */
 
@@ -63,22 +64,22 @@ export const MOOD_ERROR_COPY = {
   "permission-denied": {
     title: "Camera permission is blocked",
     body: "Your browser did not allow the camera. Nothing was recorded and no frame was read.",
-    next: "Allow the camera for this site in your browser settings, then tap “Allow camera” again. You can also pick a label by hand.",
+    next: "Allow the camera for this site in your browser settings, then tap “Try camera again” again. You can also try without a camera.",
   },
   "camera-unavailable": {
     title: "This browser cannot open a camera here",
     body: "The camera needs a secure page (https) and a browser with camera support.",
-    next: "Open the site on https, or on your phone. You can pick a label by hand instead.",
+    next: "Open the site on https, or on your phone. You can try without a camera instead.",
   },
   "no-device": {
     title: "No camera found",
     body: "This device did not report a camera.",
-    next: "Connect a camera or use a phone, then tap “Allow camera” again. You can pick a label by hand instead.",
+    next: "Connect a camera or use a phone, then tap “Try camera again” again. You can try without a camera instead.",
   },
   "camera-busy": {
     title: "The camera is busy",
     body: "Another app or tab is using the camera right now.",
-    next: "Close the other app, then tap “Allow camera” again.",
+    next: "Close the other app, then tap “Try camera again” again.",
   },
   "camera-error": {
     title: "The camera did not start",
@@ -88,17 +89,22 @@ export const MOOD_ERROR_COPY = {
   "model-download": {
     title: "The model did not download",
     body: "The expression model could not be fetched. Nothing was read and no frame was used.",
-    next: "Check your connection and tap “Retry model download”. A slow network can take a minute.",
+    next: "Check your connection and try again. A slow network can take a minute.",
   },
   "model-init": {
     title: "The model could not start",
     body: "The file arrived, but this device could not run it.",
     next: "Try again, or use a newer browser. A label picked by hand works exactly the same.",
   },
+  photo: {
+    title: "We couldn’t read that photo",
+    body: "Choose a JPG, PNG or WebP file up to 10 MB.",
+    next: "Try another photo or try without a camera.",
+  },
   frame: {
     title: "The picture is not ready yet",
     body: "The camera opened but no frame was available in time.",
-    next: "Tap “Estimate again”. If it repeats, reload the page.",
+    next: "Try again or try without a camera.",
   },
 };
 
@@ -174,7 +180,7 @@ function concatChunks(chunks, total) {
 
 /**
  * Download and start the model. The first call downloads; later calls reuse it.
- * Never called before the user taps Allow camera.
+ * Called only after the user starts a camera scan or selects a photo.
  */
 export async function loadEstimator({ onProgress, signal } = {}) {
   const report = (patch) => onProgress && onProgress({ stage: "download", ratio: 0, loaded: 0, total: MOOD_MODEL.approxBytes, ...patch });
@@ -311,12 +317,44 @@ export function estimateFromVideo(model, video) {
   if (!video || video.readyState < 2 || !video.videoWidth) {
     throw new MoodError("frame", "no frame");
   }
-  const result = model.detect(video);
+  return estimateFromImage(model, video);
+}
+
+function estimateFromImage(model, image) {
+  const result = model.detect(image);
   const categories = result?.faceBlendshapes?.[0]?.categories;
   if (!categories?.length) {
     return { label: null, confidence: 0, scores: {}, isEstimate: true, reason: "no-face" };
   }
   return { ...classifyExpression(categories), reason: null };
+}
+
+export function validatePhoto(file) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      !file.size || file.size > 10 * 1024 * 1024) {
+    throw new MoodError("photo");
+  }
+}
+
+// Decode locally, bound the model input and discard the pixels on every exit.
+export async function estimateFromPhoto(model, file, signal) {
+  validatePhoto(file);
+  const canvas = document.createElement("canvas");
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    if (signal.aborted) return;
+    const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return estimateFromImage(model, canvas);
+  } catch {
+    throw new MoodError("photo");
+  } finally {
+    bitmap?.close();
+    canvas.width = canvas.height = 0;
+  }
 }
 
 /** Human-readable size for the progress line. */

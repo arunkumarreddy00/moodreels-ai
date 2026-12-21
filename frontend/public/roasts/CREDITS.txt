@@ -1,0 +1,21 @@
+MoodReels · Original Telugu voice intros
+
+These are original punchlines synthesized locally. Embedded creators did not
+record these lines. Their clips play separately in the original players.
+
+Speech model by Sulabh Katiyar · Indic Tiny TTS Telugu
+https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu
+Model revision 135ea08dcf0ecae4c6df164598e9cc1d3091fbc4
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+The published ONNX weights were used without modification. Outputs are
+trimmed, paced, mixed and compressed. Model files are not included.
+
+Training data credit · AI4Bharat, Rasa (Telugu)
+Praveen Srinivasa Varadhan, Ashwin Sankar, Giri Raju and Mitesh M. Khapra.
+Rasa: Building Expressive Speech Synthesis Systems for Indian Languages
+in Low-resource Settings. INTERSPEECH 2024.
+https://huggingface.co/datasets/ai4bharat/Rasa · CC BY 4.0
+
+Vocos by Hubert Siuzdak · https://huggingface.co/charactr/vocos-mel-24khz
+See the model provider's license notes for full training and conversion details.
+https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu/blob/main/LICENSE.md
